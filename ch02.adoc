@@ -25,25 +25,38 @@ A dataset read through the netCDF API may be served from a store that is not a n
 
 === Data Types
 
+Each variable must have a data type, which applies to all of its elements.
+There are three kinds of data type: integer, floating-point and text string.
+The amount of storage required for each element of a variable, and the possible range and precision of the elements of a numeric variable, depend on the structural encoding or file format.
+The type names used in this document are derived from netCDF (see <<netcdf-data-types>>); another structural encoding can provide its own corresponding types, for example the link:$$https://zarr-specs.readthedocs.io/en/latest/v3/data-types/index.html$$[data types of Zarr].
+When the phrase "integer type" is used in this document, it should be understood to mean any signed or unsigned integer data type of the structural encoding.
+
+Text strings must be represented in Unicode Normalization Form C (NFC, link:$$https://www.unicode.org/versions/Unicode16.0.0/UnicodeStandard-16.0.pdf$$[section 3.11] and link:$$https://unicode.org/reports/tr15$$[Annex 15] of the Unicode standard).
+If a structural encoding or file format stores text strings as bytes without specifying their character encoding, they must be encoded according to UTF-8.
+If the data type itself specifies the character encoding, as a fixed-length UTF-32 string type does, that encoding is used.
+A text string consisting only of ASCII characters is guaranteed to conform with these requirements, because the ASCII characters are a subset of Unicode, and their NFC UTF-8 encodings are the same as their one-byte ASCII codes (decimal 0-127, hexadecimal `00`-`7F`).
+
+An __n__-dimensional array of strings is an array of text strings as described above.
+
+[[netcdf-data-types, Section 2.2.1, "NetCDF Data Types"]]
+==== NetCDF Data Types
+
 // TODO: Check, should this be a bullet list?
-Variables must be one of the following data types: **`string`**, **`char`**, **`byte`**, **`unsigned byte`**, **`short`**, **`unsigned short`**, **`int`**, **`unsigned int`**, **`int64`**, **`unsigned int64`**, **`float`** or **`real`**, and **`double`** (which are all the link:$$https://docs.unidata.ucar.edu/nug/current/md_types.html$$[netCDF external data types] supported by netCDF-4).
-The type names used in this document are derived from netCDF; another structural encoding can provide its own corresponding types.
-In netCDF, the **`string`** type, which has variable length, is only available in files using the netCDF version 4 (netCDF-4) format.
+In netCDF, variables must be one of the following data types: **`string`**, **`char`**, **`byte`**, **`unsigned byte`**, **`short`**, **`unsigned short`**, **`int`**, **`unsigned int`**, **`int64`**, **`unsigned int64`**, **`float`** or **`real`**, and **`double`** (which are all the link:$$https://docs.unidata.ucar.edu/nug/current/md_types.html$$[netCDF external data types] supported by netCDF-4).
+The **`string`** type, which has variable length, is only available in files using the netCDF version 4 (netCDF-4) format.
 The **`char`** and **`string`** types are not intended for numeric data.
 One byte numeric data should be stored using the **`byte`** or **`unsigned byte`** data types.
 It is possible to treat the **`byte`** and **`short`** types as unsigned by using the <<NUG>> convention of indicating the unsigned range using the **`valid_min`**, **`valid_max`**, or **`valid_range`** attributes.
 In many situations, any integer type may be used.
-When the phrase "integer type" is used in this document, it should be understood to mean **`byte`**, **`unsigned byte`**, **`short`**, **`unsigned short`**, **`int`**, **`unsigned int`**, **`int64`**, or **`unsigned int64`**.
+The netCDF integer types are **`byte`**, **`unsigned byte`**, **`short`**, **`unsigned short`**, **`int`**, **`unsigned int`**, **`int64`**, and **`unsigned int64`**.
 
 A text string can be stored either in a variable-length **`string`** or in a fixed-length **`char`** array.
-In both cases, text strings must be represented in Unicode Normalization Form C (NFC, link:$$https://www.unicode.org/versions/Unicode16.0.0/UnicodeStandard-16.0.pdf$$[section 3.11] and link:$$https://unicode.org/reports/tr15$$[Annex 15] of the Unicode standard) and encoded according to UTF-8.
-A text string consisting only of ASCII characters is guaranteed to conform with this requirement, because the ASCII characters are a subset of Unicode, and their NFC UTF-8 encodings are the same as their one-byte ASCII codes (decimal 0-127, hexadecimal `00`-`7F`).
+In both cases, it must be encoded according to UTF-8.
 
 Before version 1.12, CF did not require UTF-8 encoding, and did not provide or endorse any convention to record what encoding was used.
 However, if the text string is stored in a **`char`** variable, the encoding might be recorded by the **`_Encoding`** attribute, although this is not a CF or NUG convention.
 
-An __n__-dimensional array of strings is an array of text strings as described above.
-In netCDF it may be implemented as a variable or an attribute of type **`string`** with _n_ dimensions (only _n_=1 is allowed for an attribute) or as a variable of type **`char`** with _n_+1 dimensions, where the most rapidly varying dimension (the last dimension in CDL order) is large enough to contain the longest string in the variable.
+In netCDF, an __n__-dimensional array of strings may be implemented as a variable or an attribute of type **`string`** with _n_ dimensions (only _n_=1 is allowed for an attribute) or as a variable of type **`char`** with _n_+1 dimensions, where the most rapidly varying dimension (the last dimension in CDL order) is large enough to contain the longest string in the variable.
 For example, a **`char`** variable containing the names of the months would be dimensioned (12,9) in order to accommodate "September", the month with the longest name.
 The other strings, such as "May", would be padded with trailing NULL or space characters so that every array element is filled.
 A **`string`** variable to store the same information would be dimensioned (12), with each element of the array containing a string of the appropriate length.
