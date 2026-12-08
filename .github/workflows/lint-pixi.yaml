@@ -1,0 +1,24 @@
+name: asciidoc-linter using pixi
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  pull_request:
+    branches-ignore: [gh-pages]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Pixi Environment
+      uses: prefix-dev/setup-pixi@v0.11.2
+      with:
+        cache: true
+        manifest-path: ./pixi.toml
+
+    - name: Lint
+      continue-on-error: true
+      run: pixi run lint

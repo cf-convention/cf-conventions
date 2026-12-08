@@ -1,0 +1,24 @@
+[workspace]
+authors = ["Chris Barker <Chris.Barker@noaa.gov>"]
+channels = ["conda-forge"]
+name = "cf-conventions-docs"
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+version = "0.1.0"
+
+
+[dependencies]
+asciidoctor = "2.*" # Core tool to build the CF documentation from AsciiDoc
+make = "*"          # Entry point for the documentation build workflow
+# ruby = "3.1"      # Ruby gets pulled in by  Asciidoctor
+graphviz = "*"      # Used to generate SVG figures from .gv files (dot)
+python = "3.14.*"   # Required to run helper scripts (Python 3)
+pyyaml = "*"        # Used by scripts/update_authors.py to update zenodo.json and CITATION.cff
+lychee = "*"        # Link checker used to validate hyperlinks in the docs
+
+[pypi-dependencies]
+asciidoc-linter = { git = "https://github.com/docToolchain/asciidoc-linter.git", branch = "main" }
+#         python -m pip install git+https://github.com/docToolchain/asciidoc-linter.git@main
+
+[tasks]
+lint = { cmd = "asciidoc-linter *.adoc", default-environment = "default" }
+
