@@ -131,15 +131,19 @@ jobs:
       # The documents, associated files and build log can be
       # downloaded from the summary page of this workflow run.
       #
+      # Include the run ID and attempt number in the artifact name
+      # to distinguish builds and repeated runs when downloaded.
+      #
       # Upload the available files even if the build fails,
-      # so that the build log can be inspected.
+      # unless the workflow run is cancelled, so that the
+      # build log can be inspected.
       #
       # Artifacts are temporary files associated with a workflow
       # run, not assets attached to a published GitHub release.
       - name: Upload Documentation Artifacts
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: cf-conventions-build
+          name: cf-conventions-build_run-id-${{ github.run_id }}_run-attempt-${{ github.run_attempt }}
           path: build/
           if-no-files-found: error
