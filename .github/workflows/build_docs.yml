@@ -1,0 +1,145 @@
+#
+# GitHub Actions workflow for building the CF Conventions and
+# Conformance documents in DRAFT or FINAL format.
+#
+# The documents, associated files and build log are made available
+# as workflow artifacts for download and review.
+#
+# This workflow does not publish a release or deploy documents
+# to GitHub Pages.
+#
+# For more information on the actions used in this workflow, please see:
+#   https://github.com/actions/checkout
+#   https://github.com/actions/upload-artifact
+#
+
+name: CF Conventions Documents Build
+
+# Events that trigger this workflow.
+on:
+
+  # Build whenever changes are pushed to a release branch,
+  # including changes introduced by merging a pull request.
+  push:
+    branches:
+      - 'release/**'
+
+  # Build when a pull request targeting a release branch is
+  # opened, reopened or updated.
+  # The build uses the expected result of merging the pull request
+  # into the target branch.
+  pull_request:
+    branches:
+      - 'release/**'
+
+  # Allow manual builds from the Actions tab, selecting
+  # any branch containing this workflow.
+  # Manual triggering is only available once this workflow
+  # is present in the default branch (main).
+  #
+  # The optional input allows the user to force FINAL mode
+  # when building a branch other than a release branch.
+  workflow_dispatch:
+    inputs:
+      final:
+        description: 'Force FINAL document format'
+        type: boolean
+        default: false
+
+# The workflow only needs read access to the repository contents.
+# It does not modify branches, tags or releases.
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+    name: Build Documentation
+
+    # Use a GitHub-hosted Ubuntu runner.
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Retrieve the repository contents corresponding to the
+      # branch or pull request that triggered the workflow.
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      # Install the tools required by the Makefile to generate
+      # the documents and their associated images.
+      - name: APT Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            make \
+            graphviz \
+            python3 \
+            python3-yaml \
+            asciidoctor \
+            ruby-asciidoctor-pdf
+
+      # Prepare a clean build directory and record the source
+      # revision and software environment for future reference.
+      - name: Prepare Build Environment
+        run: |
+          make clean
+          mkdir -p build
+
+          set -o pipefail
+          {
+            echo "Repository: $GITHUB_REPOSITORY"
+            echo "Reference: $GITHUB_REF"
+            echo "Revision: $(git rev-parse HEAD)"
+            echo "Build date: $(date -u +%FT%TZ)"
+            echo
+
+            make --version
+            python3 --version
+            ruby --version
+            dot -V
+            asciidoctor --version
+            asciidoctor -r asciidoctor-pdf -b pdf --version
+            echo
+          } 2>&1 | tee build/build.log
+
+      # Build the HTML and PDF documents using the existing Makefile.
+      #
+      # Use DRAFT mode by default, except when:
+      #   - building a release branch;
+      #   - building a pull request targeting a release branch;
+      #   - FINAL mode is explicitly requested in a manual run.
+      #
+      # CF_FINAL must be empty for DRAFT mode, as the Makefile
+      # checks whether the variable has a non-empty value.
+      #
+      # Append the build output, including warnings and errors,
+      # to the log while also displaying it in GitHub Actions.
+      # pipefail ensures that a failed build is reported as such.
+      - name: Build Documentation
+        env:
+          CF_FINAL: ${{ (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/') || inputs.final) && 'True' || '' }}
+        run: |
+          set -o pipefail
+          {
+            echo "CF_FINAL=$CF_FINAL"
+            echo
+            make all
+          } 2>&1 | tee -a build/build.log
+
+      # Store the contents of the build directory as an artifact.
+      # The documents, associated files and build log can be
+      # downloaded from the summary page of this workflow run.
+      #
+      # Upload the available files even if the build fails,
+      # so that the build log can be inspected.
+      #
+      # Artifacts are temporary files associated with a workflow
+      # run, not assets attached to a published GitHub release.
+      - name: Upload Documentation Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cf-conventions-build
+          path: build/
+          if-no-files-found: error

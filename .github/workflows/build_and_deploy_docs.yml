@@ -9,19 +9,28 @@
 #   https://github.com/marocchino/sticky-pull-request-comment
 
 name: Asciidoctor Build Workflow
+# Events that trigger this workflow.
 on:
-  pull_request:       # On pull request
+
+  # Build documents for pull requests, except those targeting
+  # release branches, which are handled by build_docs.yml.
+  pull_request:
+    branches-ignore:
+      - 'release/**'
+
   workflow_dispatch:
     inputs:
       set_final_tag:
         description: "Set Final Tag"
         required: false
         default: "false"
-  push:               # On push any branch (excluding gh-pages)
-    branches-ignore: [gh-pages]
-  release:            # On release published
-    types:
-      - published
+
+  # Build and deploy documents when changes are pushed,
+  # except for GitHub Pages and release branches.
+  push:
+    branches-ignore:
+      - gh-pages
+      - 'release/**'
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
