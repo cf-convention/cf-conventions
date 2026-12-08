@@ -141,9 +141,17 @@ jobs:
       # Artifacts are temporary files associated with a workflow
       # run, not assets attached to a published GitHub release.
       - name: Upload Documentation Artifacts
+        id: upload-artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: cf-conventions-build_run-id-${{ github.run_id }}_run-attempt-${{ github.run_attempt }}
           path: build/
           if-no-files-found: error
+            
+      # Provide a direct download link in the workflow run summary.
+      - name: Documentation Download Link
+        if: ${{ !cancelled() && steps.upload-artifacts.outcome == 'success' }}
+        run: |
+          echo "## Documentation artifacts" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Download documents and build log (ZIP)](${{ steps.upload-artifacts.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
