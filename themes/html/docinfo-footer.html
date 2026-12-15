@@ -1,0 +1,50 @@
+<!--
+  Shared theme switcher embedded at the end of the document body.
+  Switches between the styles defined in docinfo.html, using the
+  saved or system preference as the initial theme.
+  Keep the JavaScript embedded to support offline viewing.
+-->
+
+<div style="position: fixed; top: 1rem; right: 1rem; z-index: 999;">
+  <button onclick="toggleTheme()">&#9680; Switch theme</button>
+</div>
+
+<script>
+(function () {
+  const lsKey = 'theme-mode';
+  const darkStyle = document.getElementById('theme-dark');
+  const lightStyle = document.getElementById('theme-light');
+
+  function applyMode(mode) {
+    darkStyle.media = mode === 'dark' ? 'all' : 'not all';
+    lightStyle.media = mode === 'light' ? 'all' : 'not all';
+  }
+
+  let mode;
+
+  try {
+    mode = localStorage.getItem(lsKey);
+  } catch (error) {
+    // Storage may be unavailable for local HTML files.
+  }
+
+  if (mode !== 'light' && mode !== 'dark') {
+    mode = window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light';
+  }
+
+  applyMode(mode);
+
+  window.toggleTheme = function () {
+    mode = mode === 'dark' ? 'light' : 'dark';
+    applyMode(mode);
+
+    try {
+      localStorage.setItem(lsKey, mode);
+    } catch (error) {
+      // Theme switching remains available without storage.
+    }
+  };
+})();
+
+</script>
