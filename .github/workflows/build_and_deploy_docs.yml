@@ -50,7 +50,7 @@ env:
   DESIRED_BUILD_TYPE: "legacy"    # Build type for GitHub Pages
   GH_TOKEN: ${{ github.token }}
 
-jobs: 
+jobs:
   # Job to build documents
   build_docs:
     name: Build Documentation
@@ -63,7 +63,7 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-  
+
       - name: APT Install Dependencies
         run: |
           sudo apt-get update
@@ -73,12 +73,12 @@ jobs:
         if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' && inputs.set_final_tag == 'true' }}
         run: |
           echo "DOC_STATUS=FINAL" >> "$GITHUB_ENV"
-  
+
       - name: Build Documentation
         env:
           ASCIIDOCTOR_PDF: asciidoctor -r asciidoctor-pdf -b pdf
         run: make all
-  
+
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -107,7 +107,7 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@v7
- 
+
       - name: Check and Create GH Pages Branch
         run: |
           if ! git ls-remote --exit-code origin gh-pages > /dev/null; then
@@ -126,13 +126,13 @@ jobs:
         run: |
           # Fetch current GitHub Pages configuration
           API_RESPONSE=$(gh api repos/${{ github.repository }}/pages || echo "{}")
-      
+
           # Extract current configuration
           IS_ENABLED=$(echo "$API_RESPONSE" | jq -r '.source // empty')
           BUILD_TYPE=$(echo "$API_RESPONSE" | jq -r '.build_type // empty')
           SOURCE_BRANCH=$(echo "$API_RESPONSE" | jq -r '.source.branch // empty')
           SOURCE_PATH=$(echo "$API_RESPONSE" | jq -r '.source.path // empty')
-      
+
           # Enforce configuration if any setting is incorrect or GitHub Pages is not enabled
           if [[ -z "$IS_ENABLED" ]] || [[ "$BUILD_TYPE" != "$DESIRED_BUILD_TYPE" ]] || [[ "$SOURCE_BRANCH" != "$DESIRED_BRANCH" ]] || [[ "$SOURCE_PATH" != "$DESIRED_PATH" ]]; then
             echo "Enforcing GitHub Pages configuration..."
@@ -143,22 +143,22 @@ jobs:
           else
             echo "GitHub Pages is already configured correctly: Branch='${DESIRED_BRANCH}', Path='${DESIRED_PATH}', Build Type='${DESIRED_BUILD_TYPE}'."
           fi
-          
+
       - name: Checkout gh-pages Branch into Subdirectory
         uses: actions/checkout@v7
         with:
           repository: ${{ github.repository }}
           ref:  ${{ env.DESIRED_BRANCH }}
           path: gh-pages
-      
+
       - name: Determine Target Directory and Add .nojekyll
         run: |
           cd gh-pages
           # Ensure .nojekyll exists
           [ ! -f .nojekyll ] && touch .nojekyll
-          
+
           FINAL_TAG_INPUT="${{ github.event.inputs.set_final_tag || 'false' }}"
-          EVENT_NAME="${{ github.event_name }}" 
+          EVENT_NAME="${{ github.event_name }}"
 
           # Determine target directory based on the event type
           if [[ "$EVENT_NAME" == "workflow_dispatch" && "$FINAL_TAG_INPUT" == "true" ]]; then
@@ -187,20 +187,20 @@ jobs:
             echo "Build artifacts are missing!" >&2
             exit 1
           fi
-        
+
       - name: Publish Documentation
         if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
         run: |
           cd gh-pages
           mkdir -p ${{ env.TARGET_DIR }}
           cp -pr build/* ${{ env.TARGET_DIR }}/
-          rm -rf build/ 
+          rm -rf build/
 
       - name: Prepare and Update Index Page
         run: |
           cd gh-pages
           sudo cp -p ../.github/gh-pages/index.html ${{ env.TARGET_DIR }}/
-          
+
           COMMIT_DATE=$(git show -s --format=%cd --date=format:'%Y-%m-%dT%H:%M:%SZ')
 
           if [[ "${GITHUB_REF_NAME}" != "${{ github.event.repository.default_branch }}" ]]; then
@@ -209,7 +209,7 @@ jobs:
           else
             echo "Push is to the default branch; Latest build"
           fi
-  
+
       - name: Cleanup PR Artifacts
         if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' }}
         run: |
@@ -221,7 +221,7 @@ jobs:
             cd gh-pages
             tree -T "${GITHUB_REPOSITORY}" --dirsfirst --prune --noreport \
               -I "index.html|README.md" -H . -o index.html
-  
+
       - name: Commit and Push Changes
         run: |
           cd gh-pages
