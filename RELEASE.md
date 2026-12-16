@@ -1,4 +1,4 @@
-# Release procudure for a new version of CF
+# Release procedure for a new version of CF
 
 
 ## Update the revision history in file **history.adoc**
@@ -7,19 +7,24 @@
   - Replace the line _`=== Working version (most recent first)`_ with the line `=== Version <VN> (<DATE>)`, substituting `<VN>` with the release version and `<DATE>` with the current date (e.g. `Version 1.12 (04 December 2024)`).
 
 
-## Update the DOI in file **version.adoc**
+## Update the release metadata in file **version.adoc**
 
-- Update the _:doi:_ field with the pre-reserved DOI for the new version.
+- Update the `version` attribute to the new version.
+- Set `release-date-iso` to the canonical release date.
+- Update the `doi` attribute with the pre-reserved DOI for the new version.
+- Make sure the local `zenodo-record.json` identifies the intended draft and DOI before preparing local release metadata.
 
 ## Create the new documents
 
 Go to your fork of https://github.com/cf-convention/cf-conventions and create the new documents:
 ```
 cd ~/cf-conventions
-export CF_FINAL=True
 make clean
-make all
+make DOC_STATUS=FINAL all
+make check-artifacts
 ```
+
+Review the generated documents before publication. Keep the reviewed PDF files unchanged for website publication and the Zenodo deposit.
 
 
 ## Copy the new documents to the website repository
@@ -42,22 +47,21 @@ git checkout -b new-documents-for-<VN>
 # Copy the new files
 mkdir -p Data/cf-conventions/cf-conventions-<VN>
 
-cp ~/cf-conventions/build/cf-conventions.html ~/cf-convention.github.io/Data/cf-conventions/cf-conventions--<VN>/cf-conventions.html
+cp ~/cf-conventions/build/cf-conventions.html ~/cf-convention.github.io/Data/cf-conventions/cf-conventions-<VN>/cf-conventions.html
 
-cp ~/cf-conventions/build/cf-conventions.pdf ~/cf-convention.github.io/Data/cf-conventions/cf-conventions--<VN>/cf-conventions.pdf
+cp ~/cf-conventions/build/cf-conventions.pdf ~/cf-convention.github.io/Data/cf-conventions/cf-conventions-<VN>/cf-conventions.pdf
 
-cp ~/cf-conventions/build/conformance.html ~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance--<VN>.html
+cp ~/cf-conventions/build/conformance.html ~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.html
 
 cp ~/cf-conventions/build/conformance.pdf ~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.pdf
 
 # Commit the new files and push them to your fork's remote repository
 git add ~/cf-convention.github.io/Data/cf-conventions/cf-conventions-<VN>/cf-conventions.html \
         ~/cf-convention.github.io/Data/cf-conventions/cf-conventions-<VN>/cf-conventions.pdf \
-	~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.html \
-	~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.pdf
+        ~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.html \
+        ~/cf-convention.github.io/Data/cf-documents/requirements-recommendations/conformance-<VN>.pdf
 
 git commit -a -m "New files for version <VN>"
-
 git push origin HEAD
 
 # Now create the pull request, and merge it into ~/cf-convention.github.io
@@ -90,7 +94,7 @@ git push origin HEAD
 - Follow the instructions at https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes, with the following details:
 
   - "Choose a tag" for the new version on the "main" branch: The tag should be called `v<VN>.0`, substituting `<VN>` with the release version (e.g. `v1.12.0`).
-  - Set the release title to `CF-<VN>`, substituting `<VN>` the release version (e.g. `CF-1.12`).
+  - Set the release title to `CF-<VN>`, substituting `<VN>` with the release version (e.g. `CF-1.12`).
   - Click "Generate release notes". This will automatically generate a description of the release.
   - Edit the description to remove the list of contributors.
   - Select "Set as the latest release".
@@ -100,31 +104,39 @@ git push origin HEAD
 ## Update file **CITATION.cff**
 
 - Update the _version:_ field with the new version.
-
 - Update the _doi:_ field with the pre-reserved DOI.
+- Review the author metadata generated from `authors.adoc`.
 
 
-## Update file **.zenodo.json**
+## Update the Zenodo deposit
 
-- Update the _"version"_ field with the new version.
+From the CF Conventions repository, with the reviewed PDFs in `build/`:
 
-- Update the *"publication_date"* field with the date.
+~~~bash
+make zenodo-prepare
+~~~
 
-- Update the _files_ field with the new PDF file sizes and checksums. These must be the checksums of the actual files uploaded to https://github.com/cf-convention/cf-convention.github.io. MD5 checksums can be calculated with:
+Review the updated `zenodo-record.json`, including its release metadata and file manifest. The `file_manifest` is the authoritative file list; observed remote file inventories are kept only in the working snapshots.
 
-  ```
-  # In the following, substitute <VN> for the release version
+Create a personal access token in [Zenodo Applications](https://zenodo.org/account/settings/applications/) with the `deposit:write` scope. Set the intended draft ID and export the token as `ZENODO_ACCESS_TOKEN`. Do not commit the token to the repository.
 
-  cd ~/cf-convention.github.io/Data
-  ls -o cf-conventions/cf-conventions-<VN>/cf-conventions.pdf
-  ls -o cf-documents/requirements-recommendations/conformance-<VN>.pdf
-  mdsum --digest md5 cf-conventions/cf-conventions-<VN>/cf-conventions.pdf
-  mdsum --digest md5 cf-documents/requirements-recommendations/conformance-<VN>.pdf
-  ```
+Preview the synchronisation before executing it:
+
+~~~bash
+make ZENODO_DRY_RUN=1 zenodo-record
+~~~
+
+If the plan is correct, run:
+
+~~~bash
+make zenodo-record
+~~~
+
+This synchronises the remote draft with the local record and reviewed files, replacing changed files and removing remote-only files. After successful verification, `zenodo-record.json` is updated with the observed remote fields, including `revision_id`. The local file manifest is preserved. Review the draft before publishing it manually.
 
 # Post release
 
-After the release has been completed, make the following changes to re-ininstate the draft status of the conventions for the next version after the release:
+After the release has been completed, make the following changes to re-instate the draft status of the conventions for the next version after the release:
 
 - In file **version.adoc**, change the value of the the _:version:_ field to be the next version after the release version (e.g. `1.13`)
 
