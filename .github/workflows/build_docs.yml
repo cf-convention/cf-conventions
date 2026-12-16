@@ -110,19 +110,19 @@ jobs:
       #   - building a pull request targeting a release branch;
       #   - FINAL mode is explicitly requested in a manual run.
       #
-      # CF_FINAL must be empty for DRAFT mode, as the Makefile
-      # checks whether the variable has a non-empty value.
+      # DOC_STATUS selects the document rendering mode.
       #
       # Append the build output, including warnings and errors,
       # to the log while also displaying it in GitHub Actions.
       # pipefail ensures that a failed build is reported as such.
       - name: Build Documentation
         env:
-          CF_FINAL: ${{ (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/') || inputs.final) && 'True' || '' }}
+          DOC_STATUS: ${{ (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/') || inputs.final) && 'FINAL' || 'DRAFT' }}
+          ASCIIDOCTOR_PDF: asciidoctor -r asciidoctor-pdf -b pdf
         run: |
           set -o pipefail
           {
-            echo "CF_FINAL=$CF_FINAL"
+            echo "DOC_STATUS=$DOC_STATUS"
             echo
             make all
           } 2>&1 | tee -a build/build.log
@@ -148,7 +148,7 @@ jobs:
           name: cf-conventions-build_run-id-${{ github.run_id }}_run-attempt-${{ github.run_attempt }}
           path: build/
           if-no-files-found: error
-            
+
       # Provide a direct download link in the workflow run summary.
       - name: Documentation Download Link
         if: ${{ !cancelled() && steps.upload-artifacts.outcome == 'success' }}

@@ -13,48 +13,51 @@ As a prerequisite to getting involved, please review the community's code of [co
 The CF Conventions are changed by changing the source files in this repository.
 The rules for doing this are set forth in this repository's [`CONTRIBUTING.md`](https://github.com/cf-convention/cf-conventions?tab=contributing-ov-file#contributing-to-the-netcdf-cf-conventions) file.
 
-# Building the HTML
+# Building the documentation
 
-The source files are built into HTML automatically when changes are merged into this repository.
-The latest build of the specification is held in the `gh-pages` branch and can be seen [here](https://cfconventions.org/cf-conventions/cf-conventions.html).
+To build the CF Conventions and Conformance documents locally:
 
-The following steps outline how to build the CF Conventions documentation into HTML and/or PDF format using AsciiDoc:
+1. Install [GNU Make](https://www.gnu.org/software/make/), Ruby, Python 3, Graphviz, Bash and GNU Coreutils.
+2. Install [Asciidoctor](https://asciidoctor.org/) and Asciidoctor PDF (e.g. `gem install asciidoctor asciidoctor-pdf`).
+3. Clone the repository and run:
 
-1. Ensure you have [Ruby](https://www.ruby-lang.org/) installed. (e.g. `sudo apt install ruby`)
-2. Ensure you have a recent version of [Asciidoctor](https://asciidoctor.org/) installed (e.g. `gem install asciidoctor`)
-3. Ensure you have [Make](https://www.gnu.org/software/make/) installed. (e.g. `sudo apt install make`)
-4. Clone the repository containing the AsciiDoc files. (e.g. `git clone git@github.com:cf-convention/cf-conventions.git`)
-5. There are different options to make the conventions and conformance documents:
-   - (Default: Build all formats) HTML and PDF conventions and conformance documents: 
-      `make` or `make all`
-   - HTML conventions and conformance documents: 
-      `make html`
-   - PDF conventions and conformance documents: 
-      `make pdf`
-   - Conventions documents (HTML and PDF): 
-      `make conventions`
-   - Conformance documents (HTML and PDF): 
-      `make conformance`
-   - Remove built documents and clean build directories:
-      `make clean`
-   - Build with the FINAL tag and a date stamp. Ensure you have manually updated the version in the `version.adoc` file before running this command. For FINAL builds, the release date must be provided explicitly:
-      `make CF_FINAL=True CF_FINAL_DATE=YYYY-MM-DD`
+~~~bash
+make
+~~~
 
-Both HTML documents will have images embedded within `.html` file.
+The HTML and PDF documents are written to `build/` by default:
 
-The built documents will be rendered in the `build` directory with the resulting paths:
-  - `build/cf-conventions.html`
-  - `build/cf-conventions.pdf`
-  - `build/conformance.html`
-  - `build/conformance.pdf`
+- `cf-conventions.html`
+- `cf-conventions.pdf`
+- `conformance.html`
+- `conformance.pdf`
 
-Ensure the built documents meet your requirements before publishing.
+Both HTML documents are self-contained, including images and light and dark theme switching, and can be rendered offline using locally available fonts.
 
-See the [GitHub help](https://help.github.com/) pages and many other git/GitHub guides for more details on how to work with repos, forks, pull requests, etc.
+Use `make html` or `make pdf` to build only one format, and `make clean` to remove generated build files.
+
+Run `make help` to discover the available operations. The Makefile documents its configuration and additional options.
+
+## Optional: reproducible build environment
+
+For convenience, a minimal `environment.yml` is provided to create a reproducible build environment using conda or mamba:
+
+~~~bash
+conda env create -f environment.yml
+conda activate cf-conventions-docs
+gem install asciidoctor-pdf
+~~~
+
+Use `make check-tools` to diagnose the build environment. GNU Make 4.3 or later is recommended.
+
+## Preparing a release
+
+By default, the documents are built in DRAFT mode. For the official release procedure, see [RELEASE.md](RELEASE.md).
 
 ## Latest Spec Build
 
-Whenever a [pull request](https://github.com/cf-convention/cf-conventions/pulls) is merged, a [travis-ci build](https://travis-ci.org/github/cf-convention/cf-conventions) generates the latest specification draft and adds it to the [gh-pages branch here](https://github.com/cf-convention/cf-conventions/tree/gh-pages).
+Whenever a [pull request](https://github.com/cf-convention/cf-conventions/pulls) is merged, a [GitHub Actions workflow](https://github.com/cf-convention/cf-conventions/actions/workflows/build_and_deploy_docs.yml) generates the latest specification draft and publishes it to the [gh-pages branch](https://github.com/cf-convention/cf-conventions/tree/gh-pages).
+
 The gh-pages branch is deployed to github pages at the following documents:
 - https://cfconventions.org/cf-conventions/cf-conventions.html
 - https://cfconventions.org/cf-conventions/cf-conventions.pdf
