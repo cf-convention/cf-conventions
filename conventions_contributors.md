@@ -98,6 +98,7 @@ The affiliations are those that the contributors used at the time of their contr
 - Burkhardt Rockel, GKSS
 - Martin Schultz, Jülich Supercomputing Centre
 - Hauke Schulz, Danish Meteorological Institute
+- Hilawe Semunegus, NOAA's National Centers for Environmental Information (NCEI)
 - Rich Signell, USGS
 - Bob Simons, NOAA
 - Maarten Sneep, KNMI
