@@ -480,7 +480,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <span id="author39" class="author">James&#160;Anstey</span><br>
 <span id="author40" class="author">Hilawe&#160;Semunegus</span><br>
 <span id="revnumber">version v1.12.0-rc7-24-gb724218,</span>
-<span id="revdate">02&#160;December,&#160;2026&#160;14:12:28Z</span>
+<span id="revdate">20&#160;December,&#160;2026&#160;22:55:43Z</span>
 <br><span id="revremark">devel-no-netcdf</span>
 </div>
 </div>
@@ -521,7 +521,11 @@ Eaton, B., Gregory, J., Drach, B., Taylor, K., Hankin, S. et al. (2026). Climate
 <li><a href="#dataset-components">2. Structure of a CF Dataset</a>
 <ul class="sectlevel2">
 <li><a href="#dataset-storage">2.1. Dataset Storage</a></li>
-<li><a href="#_data_types">2.2. Data Types</a></li>
+<li><a href="#_data_types">2.2. Data Types</a>
+<ul class="sectlevel3">
+<li><a href="#netcdf-data-types">2.2.1. NetCDF Data Types</a></li>
+</ul>
+</li>
 <li><a href="#_naming_conventions">2.3. Naming Conventions</a></li>
 <li><a href="#dimensions">2.4. Dimensions</a></li>
 <li><a href="#variables">2.5. Variables</a>
@@ -1437,27 +1441,43 @@ A dataset read through the netCDF API may be served from a store that is not a n
 <div class="sect2">
 <h3 id="_data_types"><a class="anchor" href="#_data_types"></a>2.2. Data Types</h3>
 <div class="paragraph">
-<p>Variables must be one of the following data types: <strong><code>string</code></strong>, <strong><code>char</code></strong>, <strong><code>byte</code></strong>, <strong><code>unsigned byte</code></strong>, <strong><code>short</code></strong>, <strong><code>unsigned short</code></strong>, <strong><code>int</code></strong>, <strong><code>unsigned int</code></strong>, <strong><code>int64</code></strong>, <strong><code>unsigned int64</code></strong>, <strong><code>float</code></strong> or <strong><code>real</code></strong>, and <strong><code>double</code></strong> (which are all the <a href="https://docs.unidata.ucar.edu/nug/current/md_types.html">netCDF external data types</a> supported by netCDF-4).
-The type names used in this document are derived from netCDF; another structural encoding can provide its own corresponding types.
-In netCDF, the <strong><code>string</code></strong> type, which has variable length, is only available in files using the netCDF version 4 (netCDF-4) format.
+<p>Each variable must have a data type, which applies to all of its array elements.
+There are three kinds of data type: integer, floating-point and text string.
+The possible range and precision of the elements of a numeric variable depend on the integer encodings and floating-point representations used by both the structural encoding and file format.
+The type names used in this document are derived from netCDF (see <a href="#netcdf-data-types">Section 2.2.1, "NetCDF Data Types"</a>); another structural encoding can provide its own corresponding types, for example the <a href="https://zarr-specs.readthedocs.io/en/latest/v3/data-types/index.html">data types of Zarr</a>.
+When the phrase "integer type" is used in this document, it should be understood to mean any signed or unsigned integer data type of the structural encoding.</p>
+</div>
+<div class="paragraph">
+<p>Text strings must be represented in Unicode Normalization Form C (NFC, <a href="https://www.unicode.org/versions/Unicode16.0.0/UnicodeStandard-16.0.pdf">section 3.11</a> and <a href="https://unicode.org/reports/tr15">Annex 15</a> of the Unicode standard).
+If a structural encoding or file format stores text strings as bytes without specifying their character encoding, they must be encoded according to UTF-8.
+If the data type itself specifies the character encoding, as a fixed-length UTF-32 string type does, that encoding is used.
+A text string consisting only of ASCII characters is guaranteed to conform with these requirements, because the ASCII characters are a subset of Unicode, and their NFC UTF-8 encodings are the same as their one-byte ASCII codes (decimal 0-127, hexadecimal <code>00</code>-<code>7F</code>).</p>
+</div>
+<div class="paragraph">
+<p>An <em>n</em>-dimensional array of strings is an array of text strings as described above.</p>
+</div>
+<div class="sect3">
+<h4 id="netcdf-data-types"><a class="anchor" href="#netcdf-data-types"></a>2.2.1. NetCDF Data Types</h4>
+<div class="paragraph">
+<p>In netCDF, variables must be one of the following data types: <strong><code>string</code></strong>, <strong><code>char</code></strong>, <strong><code>byte</code></strong>, <strong><code>unsigned byte</code></strong>, <strong><code>short</code></strong>, <strong><code>unsigned short</code></strong>, <strong><code>int</code></strong>, <strong><code>unsigned int</code></strong>, <strong><code>int64</code></strong>, <strong><code>unsigned int64</code></strong>, <strong><code>float</code></strong> or <strong><code>real</code></strong>, and <strong><code>double</code></strong> (which are all the <a href="https://docs.unidata.ucar.edu/nug/current/md_types.html">netCDF external data types</a> supported by netCDF-4).
+The <strong><code>string</code></strong> type, which has variable length, is only available in files using the netCDF version 4 (netCDF-4) format.
 The <strong><code>char</code></strong> and <strong><code>string</code></strong> types are not intended for numeric data.
 One byte numeric data should be stored using the <strong><code>byte</code></strong> or <strong><code>unsigned byte</code></strong> data types.
 It is possible to treat the <strong><code>byte</code></strong> and <strong><code>short</code></strong> types as unsigned by using the <a href="#NUG">[NUG]</a> convention of indicating the unsigned range using the <strong><code>valid_min</code></strong>, <strong><code>valid_max</code></strong>, or <strong><code>valid_range</code></strong> attributes.
 In many situations, any integer type may be used.
-When the phrase "integer type" is used in this document, it should be understood to mean <strong><code>byte</code></strong>, <strong><code>unsigned byte</code></strong>, <strong><code>short</code></strong>, <strong><code>unsigned short</code></strong>, <strong><code>int</code></strong>, <strong><code>unsigned int</code></strong>, <strong><code>int64</code></strong>, or <strong><code>unsigned int64</code></strong>.</p>
+The netCDF integer types are <strong><code>byte</code></strong>, <strong><code>unsigned byte</code></strong>, <strong><code>short</code></strong>, <strong><code>unsigned short</code></strong>, <strong><code>int</code></strong>, <strong><code>unsigned int</code></strong>, <strong><code>int64</code></strong>, and <strong><code>unsigned int64</code></strong>.</p>
 </div>
 <div class="paragraph">
 <p>A text string can be stored either in a variable-length <strong><code>string</code></strong> or in a fixed-length <strong><code>char</code></strong> array.
-In both cases, text strings must be represented in Unicode Normalization Form C (NFC, <a href="https://www.unicode.org/versions/Unicode16.0.0/UnicodeStandard-16.0.pdf">section 3.11</a> and <a href="https://unicode.org/reports/tr15">Annex 15</a> of the Unicode standard) and encoded according to UTF-8.
-A text string consisting only of ASCII characters is guaranteed to conform with this requirement, because the ASCII characters are a subset of Unicode, and their NFC UTF-8 encodings are the same as their one-byte ASCII codes (decimal 0-127, hexadecimal <code>00</code>-<code>7F</code>).</p>
+In both cases, it must be encoded according to UTF-8.</p>
 </div>
 <div class="paragraph">
 <p>Before version 1.12, CF did not require UTF-8 encoding, and did not provide or endorse any convention to record what encoding was used.
-However, if the text string is stored in a <strong><code>char</code></strong> variable, the encoding might be recorded by the <strong><code>_Encoding</code></strong> attribute, although this is not a CF or NUG convention.</p>
+However, if the text string is stored in a <strong><code>char</code></strong> variable, the encoding might be recorded by the <strong><code>_Encoding</code></strong> attribute, although this is not a CF or NUG convention.
+Since version 1.12, the <strong><code>_Encoding</code></strong> attribute, if present, must indicate an encoding consistent with UTF-8.</p>
 </div>
 <div class="paragraph">
-<p>An <em>n</em>-dimensional array of strings is an array of text strings as described above.
-In netCDF it may be implemented as a variable or an attribute of type <strong><code>string</code></strong> with <em>n</em> dimensions (only <em>n</em>=1 is allowed for an attribute) or as a variable of type <strong><code>char</code></strong> with <em>n</em>+1 dimensions, where the most rapidly varying dimension (the last dimension in CDL order) is large enough to contain the longest string in the variable.
+<p>In netCDF, an <em>n</em>-dimensional array of strings may be implemented as a variable or an attribute of type <strong><code>string</code></strong> with <em>n</em> dimensions (only <em>n</em>=1 is allowed for an attribute) or as a variable of type <strong><code>char</code></strong> with <em>n</em>+1 dimensions, where the most rapidly varying dimension (the last dimension in CDL order) is large enough to contain the longest string in the variable.
 For example, a <strong><code>char</code></strong> variable containing the names of the months would be dimensioned (12,9) in order to accommodate "September", the month with the longest name.
 The other strings, such as "May", would be padded with trailing NULL or space characters so that every array element is filled.
 A <strong><code>string</code></strong> variable to store the same information would be dimensioned (12), with each element of the array containing a string of the appropriate length.
@@ -1482,6 +1502,7 @@ variables:
 </div>
 <div class="paragraph">
 <p>The examples in this document that use string-valued variables alternate between these two forms.</p>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -15697,7 +15718,7 @@ OGC document 12-063. 1st May 2015.</p>
 <div id="footer">
 <div id="footer-text">
 Version v1.12.0-rc7-24-gb724218<br>
-Last updated 2026-12-02 14:12:01 UTC
+Last updated 2026-12-20 22:55:31 UTC
 </div>
 </div>
 </body>
