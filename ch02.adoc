@@ -25,9 +25,9 @@ A dataset read through the netCDF API may be served from a store that is not a n
 
 === Data Types
 
-Each variable must have a data type, which applies to all of its elements.
+Each variable must have a data type, which applies to all of its array elements.
 There are three kinds of data type: integer, floating-point and text string.
-The amount of storage required for each element of a variable, and the possible range and precision of the elements of a numeric variable, depend on the structural encoding or file format.
+The possible range and precision of the elements of a numeric variable depend on the integer encodings and floating-point representations used by both the structural encoding and file format.
 The type names used in this document are derived from netCDF (see <<netcdf-data-types>>); another structural encoding can provide its own corresponding types, for example the link:$$https://zarr-specs.readthedocs.io/en/latest/v3/data-types/index.html$$[data types of Zarr].
 When the phrase "integer type" is used in this document, it should be understood to mean any signed or unsigned integer data type of the structural encoding.
 
@@ -55,6 +55,7 @@ In both cases, it must be encoded according to UTF-8.
 
 Before version 1.12, CF did not require UTF-8 encoding, and did not provide or endorse any convention to record what encoding was used.
 However, if the text string is stored in a **`char`** variable, the encoding might be recorded by the **`_Encoding`** attribute, although this is not a CF or NUG convention.
+Since version 1.12, the **`_Encoding`** attribute, if present, must indicate an encoding consistent with UTF-8.
 
 In netCDF, an __n__-dimensional array of strings may be implemented as a variable or an attribute of type **`string`** with _n_ dimensions (only _n_=1 is allowed for an attribute) or as a variable of type **`char`** with _n_+1 dimensions, where the most rapidly varying dimension (the last dimension in CDL order) is large enough to contain the longest string in the variable.
 For example, a **`char`** variable containing the names of the months would be dimensioned (12,9) in order to accommodate "September", the month with the longest name.
