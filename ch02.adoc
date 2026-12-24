@@ -163,7 +163,7 @@ Application programs should ignore attributes that they do not recognise or whic
 Conventional attribute names should be used wherever applicable.
 Non-standard names should be as meaningful as possible.
 Before introducing an attribute, consideration should be given to whether the information would be better represented as a variable.
-In general, if a proposed attribute requires ancillary data to describe it, is multidimensional, requires any of the defined netCDF dimensions to index its values, or requires a significant amount of storage, a variable should be used instead.
+In general, if a proposed attribute requires ancillary data to describe it, is multidimensional, requires any of the dimensions to index its values, or requires a significant amount of storage, a variable should be used instead.
 When these conventions define string attributes that may take various prescribed values, the possible values are generally given in lower case.
 However, applications programs should not be sensitive to case in these attributes.
 Several string attributes are defined by these conventions to contain "blank-separated lists".
@@ -171,16 +171,30 @@ Consecutive words in such a list are separated by one or more adjacent spaces.
 The list may begin and end with any number of spaces.
 See <<attribute-appendix>> for a list of attributes described by these conventions.
 
+The data type of an attribute is one of the three kinds: integer, floating-point or text string.
+These conventions specify the data type of each attribute in one of the following ways:
+
+* The attribute is the same type as the variable to which it is attached, for example **`_FillValue`** and **`flag_values`**.
+* The attribute is the same type as the unpacked data of a packed variable, for example **`scale_factor`** and **`add_offset`** (see <<packed-data>>).
+* The attribute is an integer type attribute.
+* The attribute is numeric, in which case it may be of any integer or floating-point type unless the description of the attribute states otherwise.
+* The attribute is a string attribute.
+
+If a structural encoding or file format stores numeric attributes without specifying the range and precision of their data type, for example as JSON numbers in a Zarr hierarchy, the following applies.
+A numeric attribute must have a numeric value.
+An attribute that must be the same type as the variable to which it is attached is converted to that type.
+An integer type attribute must have an integer value.
+Any other numeric attribute, including **`scale_factor`** and **`add_offset`**, is assumed to be 64-bit floating-point.
+
 [[identification-of-conventions]]
 ==== Identification of Conventions
 
-Files that follow this version of the CF Conventions must indicate this by setting the <<NUG>> defined global attribute **`Conventions`** to a string value that contains "**`CF-{current-version-as-attribute}`**".
-The Conventions version number contained in that string can be used to find the web based versions of this document are from the link:$$https://cfconventions.org/$$[netCDF Conventions web page].
+Files that follow this version of the CF Conventions must indicate this by setting the global attribute **`Conventions`** to a string value that contains "**`CF-{current-version-as-attribute}`**".
+The Conventions version number contained in that string can be used to find the web based versions of this document are from the link:$$https://cfconventions.org/$$[CF metadata conventions web page].
 Subsequent versions of the CF Conventions will not make invalid a compliant usage of this or earlier versions of the CF terms and forms.
 
-It is possible for a netCDF file to adhere to more than one set of conventions, even when there is no inheritance relationship among the conventions.
+It is possible for a dataset to adhere to more than one set of conventions, even when there is no inheritance relationship among the conventions.
 In this case, the value of the Conventions attribute may be a single text string containing a list of the convention names separated by blank space (recommended) or commas (if a convention name contains blanks).
-This is the Unidata recommended syntax from NetCDF Users Guide, Appendix A.
 If the string contains any commas, it is assumed to be a comma-separated list.
 
 When CF is listed with other conventions, this asserts the same full compliance with CF requirements and interpretations as if CF was the sole convention.
